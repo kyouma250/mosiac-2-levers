@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaic 2.0 CFO and COO Levers</title>
+<meta name="claude:search" content="An interactive what-if model for the Mosaic 2.0 plan of Vistara Consumer &amp; Retail, a fictional company from a business case. Drag eleven sliders on the left, five owned by the CFO and six by the COO, and five board tests, a benefit chart, a margin path, an EBITDA walk, a cash chart and a lever-effect chart on the right glide to the new values. It opens by animating from today's position to the plan. A team entry for the Cognizant B-School Case Quest 2026, in navy, royal blue and cyan on white. Also a scenario simulator or sensitivity dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a navy verdict bar on top; a white rail of levers on the left (CFO in royal blue, COO in cyan); the board's tests and charts on the right. A missed test turns solid navy. */
+:root{color-scheme:light;--navy:#000048;--indigo:#090086;--blue:#3D54CE;--cyan:#35CACF;--aqua:#93DFE3;--teal:#279698;
+ --ground:#F2F5FB;--surface:#FFFFFF;--ink:#000048;--muted:#56568A;--rule:#DCDFEC;--soft:#C7CEF1;--ghost:#8A8AB2;--wash:#E6F7F8;
+ --display:"Outfit","Avenir Next","Century Gothic",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:400 15px/1.45 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(300px,356px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
+.top{grid-column:1/-1;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:16px clamp(16px,2.2vw,30px)}
+.brand{min-width:240px}
+.top{position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan) 55%,var(--aqua));transform-origin:left;animation:sweep 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.brand .event{font:500 13px/1.2 var(--display);color:var(--aqua);margin:0 0 5px}
+.brand h1{font:600 20px/1.1 var(--display);letter-spacing:.005em}
+.brand p{font-size:13.5px;color:#C9CCEA;margin-top:3px}
+.verdict h2.swap{animation:swap .3s ease-out}
+@keyframes swap{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.verdict{flex:1 1 380px;min-width:0}
+.verdict h2{font:600 clamp(22px,2.3vw,30px)/1.12 var(--display);text-wrap:balance}
+.verdict p{font-size:14px;color:#C9CCEA;margin-top:4px}
+.cases{display:flex;gap:6px}
+.cases button{background:transparent;border:1px solid #4A4A9A;color:#fff;border-radius:6px;padding:7px 15px;font-weight:600;font-size:14px;cursor:pointer}
+.cases button:hover{border-color:var(--aqua)}
+.cases button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--navy)}
+@media (max-width:900px){html,body{height:auto}.app{display:block;height:auto}}
+</style>
+<div class="app">
+<header class="top">
+  <div class="brand">
+    <p class="event">Cognizant B-School Case Quest 2026, final round</p>
+    <h1>Mosaic 2.0 levers</h1>
+    <p>Vistara Consumer &amp; Retail, three-year reset</p>
+  </div>
+  <div class="verdict">
+    <h2 id="verdict" aria-live="polite"></h2>
+    <p id="verdict-sub"></p>
+  </div>
+  <div class="cases" role="group" aria-label="Load a case">
+    <button type="button" data-case="plan" aria-pressed="true">Plan</button>
+    <button type="button" data-case="bear" aria-pressed="false">Bear</button>
+    <button type="button" data-case="bull" aria-pressed="false">Bull</button>
+  </div>
+</header>
+
+<style>
+.rail{background:var(--surface);border-right:1px solid var(--rule);overflow-y:auto;padding:20px 22px 26px;display:flex;flex-direction:column;gap:22px}
+.rail > p{font-size:13.5px;color:var(--muted)}
+.bank{display:flex;flex-direction:column;gap:15px}
+.bank.cfo{--tone:var(--blue)} .bank.coo{--tone:var(--cyan)}
+.bank.cfo{--tab-ink:#fff} .bank.coo{--tab-ink:var(--navy)}
+.bank-head{display:inline-flex;align-self:flex-start;align-items:baseline;gap:10px;background:var(--tone);color:var(--tab-ink);padding:7px 30px 7px 12px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.bank-head h2{font:600 19px/1 var(--display)}
+.bank-head span{font-size:13.5px}
+.set{display:flex;flex-direction:column;gap:16px}
+.lever{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:end}
+.lever label{font-weight:600;font-size:14.5px;line-height:1.25}
+.lever output{font:600 19px/1 var(--display);white-space:nowrap;padding-bottom:2px;background:linear-gradient(var(--tone),var(--tone)) left bottom/0 2px no-repeat;transition:background-size .25s ease}
+.lever.moved output{background-size:100% 2px}
+.slide{grid-column:1/-1;position:relative;height:26px;display:flex;align-items:center}
+.plan-tick{position:absolute;left:calc(var(--plan)*(100% - 20px) + 10px);top:19px;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:6px solid var(--ghost);pointer-events:none}
+.hint{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);line-height:1.3;margin-top:1px}
+.hint b{font-weight:500;white-space:nowrap}
+.lever.moved .hint b{color:var(--ink);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;cursor:grab}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--tone) calc(var(--p)*(100% - 20px) + 10px),var(--rule) 0)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--rule)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--tone)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 0 0 1px var(--navy),0 2px 5px rgba(0,0,72,.3);transition:box-shadow .15s ease,transform .15s ease}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--navy),0 0 0 6px rgba(53,202,207,.28)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12);box-shadow:0 0 0 1px var(--navy),0 0 0 9px rgba(53,202,207,.32)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 0 0 1px var(--navy),0 2px 5px rgba(0,0,72,.3)}
+.rail .note{border-top:1px solid var(--rule);padding-top:13px;font-size:13px}
+@media (max-width:900px){.rail{overflow:visible;border-right:0;border-bottom:1px solid var(--rule)}}
+</style>
+<aside class="rail" aria-label="Levers">
+  <p>Drag a lever. Every test and chart on the right recalculates as you move it. The small grey marker under each track is the plan.</p>
+  <section class="bank cfo" aria-labelledby="cfo-h">
+    <div class="bank-head"><h2 id="cfo-h">CFO</h2><span>value, cash and discipline</span></div>
+    <div class="set" id="bank-cfo"></div>
+  </section>
+  <section class="bank coo" aria-labelledby="coo-h">
+    <div class="bank-head"><h2 id="coo-h">COO</h2><span>service, stock and stores</span></div>
+    <div class="set" id="bank-coo"></div>
+  </section>
+  <p class="note">A team entry for the Cognizant B-School Case Quest 2026, prepared by the team and not by Cognizant. Vistara Consumer &amp; Retail is a fictional company from the case. Every figure is an estimate from the team's financial model, in ₹ crore.</p>
+</aside>
+
+<style>
+.board{overflow-y:auto;padding:20px clamp(16px,2.2vw,30px) 32px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tests{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.test{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:13px 14px 14px;display:flex;flex-direction:column;gap:7px;min-width:0;transition:background-color .3s ease,color .3s ease,border-color .3s ease}
+.test .name,.test .foot,.gauge,.gauge .safe{transition:background-color .3s ease,color .3s ease}
+.pill.pop{animation:pop .36s ease-out}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.test .name{font-size:13.5px;color:var(--muted);line-height:1.25;min-height:2.5em}
+.test .val{font:600 28px/1 var(--display)}
+.test .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.pill{font-weight:700;font-size:12.5px;border-radius:4px;padding:2px 8px;background:var(--wash);color:var(--navy);white-space:nowrap}
+.gauge{position:relative;height:8px;border-radius:4px;background:var(--ground)}
+.gauge .safe{position:absolute;top:0;bottom:0;background:var(--aqua);border-radius:4px}
+.gauge .limit{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--navy)}
+.gauge .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--navy);border:2px solid #fff}
+.test.miss{background:var(--navy);border-color:var(--navy);color:#fff}
+.test.miss .name,.test.miss .foot{color:#C9CCEA}
+.test.miss .pill{background:#fff;color:var(--navy)}
+.test.miss .gauge{background:#26266E}
+.test.miss .gauge .safe{background:#4A4A9A}
+.test.miss .gauge .limit{background:var(--aqua)}
+.test.miss .gauge .dot{background:#fff;border-color:var(--navy)}
+@media (max-width:1240px){.tests{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tests{grid-template-columns:1fr 1fr}}
+</style>
+<main class="board">
+  <section class="tests" id="tests" aria-label="Board tests"></section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:15px 18px 13px;min-width:0;display:flex;flex-direction:column;gap:7px}
+.panel.wide{grid-column:1/-1}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.panel h3{font:600 17px/1.2 var(--display)}
+.panel .lede{font-size:13.5px;color:var(--muted);margin-top:-3px}
+.figure{font:600 22px/1 var(--display);white-space:nowrap}
+.plot{width:100%;min-height:60px}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot text{font:500 12.5px var(--body);fill:var(--muted)}
+.plot text.v{font-weight:700;fill:var(--ink)}
+.plot text.t{fill:var(--ink);font-weight:600}
+.plot .axis{stroke:var(--rule);stroke-width:1}
+.plot .limit{stroke:var(--navy);stroke-width:1.5;stroke-dasharray:5 4}
+.plot .ghost{stroke:var(--ghost);stroke-width:2}
+.plot .ghostline{stroke:var(--ghost);stroke-width:1.5;stroke-dasharray:3 4;fill:none}
+.plot [data-tip]{cursor:default}
+.plot [data-tip]:hover{opacity:.8}
+.f-blue{fill:var(--blue)} .f-soft{fill:var(--soft)} .f-navy{fill:var(--navy)} .f-aqua{fill:var(--aqua)} .f-cfo{fill:var(--blue)} .f-coo{fill:var(--cyan)} .f-miss{fill:url(#hatch)}
+.keys{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.keys i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;background:var(--ghost)}
+.keys i.dash{background:repeating-linear-gradient(to right,var(--navy) 0 5px,transparent 5px 9px)}
+.keys i.sq{height:11px;width:11px;border-radius:2px}
+.keys i.hatch{height:11px;width:11px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--navy) 0 2px,#fff 2px 5px);outline:1px solid var(--navy)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;padding:2px}
+.seg button{border:0;background:none;border-radius:4px;padding:4px 11px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.empty{color:var(--muted);font-size:14.5px;padding:16px 0 20px}
+.tip{position:fixed;z-index:10;pointer-events:none;background:var(--navy);color:#fff;border-radius:5px;padding:6px 10px;font-size:13px;line-height:1.3;max-width:240px;box-shadow:0 4px 14px rgba(0,0,72,.25);opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+.tip b{display:block;font:600 15px/1.2 var(--display)}
+@media (max-width:1240px){.charts{grid-template-columns:1fr}}
+</style>
+  <section class="charts" aria-label="Charts">
+    <div class="panel">
+      <h3>Finance-validated benefit a year</h3>
+      <p class="lede">₹ Cr, run-rate at each date, including the ₹168 Cr validated today</p>
+      <div class="plot" id="p-benefit"></div>
+      <div class="keys"><span><i class="dash"></i>board target</span><span><i></i>plan</span><span><i class="hatch"></i>test missed</span></div>
+    </div>
+    <div class="panel">
+      <h3>EBITDA margin path</h3>
+      <p class="lede">% of sales, run-rate at each year end</p>
+      <div class="plot" id="p-margin"></div>
+      <div class="keys"><span><i class="dash"></i>13.5% needed by FY29</span><span><i></i>plan</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>FY29 EBITDA, step by step</h3><span class="figure" id="f-ebitda"></span></div>
+      <p class="lede">₹ Cr. The dashed line is the EBITDA a 13.5% margin needs</p>
+      <div class="plot" id="p-walk"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>One-time cash freed</h3><span class="figure" id="f-cash"></span></div>
+      <p class="lede">₹ Cr over three years. It sits outside EBITDA and the ₹450 Cr</p>
+      <div class="plot" id="p-cash"></div>
+      <div class="keys"><span><i class="sq" style="background:var(--blue)"></i>moved by a CFO lever</span><span><i class="sq" style="background:var(--cyan)"></i>moved by a COO lever</span><span><i></i>plan</span></div>
+    </div>
+    <div class="panel wide">
+      <div class="panel-head">
+        <h3>What each lever moved, on its own</h3>
+        <div class="seg" role="group" aria-label="Measure">
+          <button type="button" data-m="ebitda" aria-pressed="true">FY29 EBITDA</button>
+          <button type="button" data-m="benefit" aria-pressed="false">Year 2 benefit</button>
+          <button type="button" data-m="cash" aria-pressed="false">One-time cash</button>
+        </div>
+      </div>
+      <p class="lede">₹ Cr against the plan, with the other levers left at plan</p>
+      <div class="plot" id="p-moves"></div>
+      <div class="keys"><span><i class="sq" style="background:var(--blue)"></i>CFO lever</span><span><i class="sq" style="background:var(--cyan)"></i>COO lever</span></div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+/* Mosaic 2.0 model, simplified from the team's financial model v3. All amounts in ₹ Cr. */
+const PLAN = { rc: 85, rr: 60, upmt: 60, upgt: 50, run: 90, inv: 58, wol: 45, frt: 80, osa: 94, exits: 40, redep: 50 };
+function calc(L) {
+  const rev26 = 18600, cogs = 0.6;
+  const rev27 = rev26 * 1.045, rev28 = rev27 * 1.065, rev29 = rev28 * 1.08;
+  const cogs26 = rev26 * cogs, perDay = cogs26 / 365;
+  const rc = L.rc / 100, rr = L.rr / 100;
+  const cut = 78 - L.inv;
+  const wo3 = 286 * 0.44 * L.wol / 100 + 286 * 0.56 * 0.15, wo2 = wo3 * 0.8;            // write-offs: launches and promotions, plus other at 15%
+  const fr3 = 118 - L.frt, fr2 = fr3 * 30 / 38;                                        // rush freight
+  const st3 = perDay * cut * 0.03, st2 = st3 * 13 / 20;                                // storage on stock released
+  const n = L.exits, n2 = n * 25 / 40, kept = (96 - n) * 8;                            // stores: exits, and the rest converted or fixed
+  const sn3 = n * 0.7 + n * 7 * 0.3 * 0.15 + kept * 0.06, sn2 = n2 * 0.7 + n2 * 7 * 0.3 * 0.15 + kept * 0.06 * 0.5;
+  const mt = rev26 * 0.2 * L.upmt / 100, gt = rev26 * 0.38 * L.upgt / 100;             // partner sales on new terms
+  const pn3 = mt * 0.0025 * 0.75 + gt * 0.0025 - mt * 0.01 * 0.25 - gt * 0.001, pn2 = pn3 * 0.6;
+  const fixed2 = 74 * 0.35 + 20 + 110 * 0.15 + 40 + 19.8 + 21.6 + 19.5 + 29.76 + 15.81;  // legacy, AI, cloud, offers, acquisition, ads, launches, trade promotion, delivery
+  const fixed3 = 74 * 0.5 + 20 + 110 * 0.165 + 45 + 23.1 + 27 + 19.5 + 44.64 + 25.296;
+  const c2 = wo2 + fr2 + st2 + sn2 + pn2 + fixed2, c3 = wo3 + fr3 + st3 + sn3 + pn3 + fixed3;
+  const av3 = (L.osa - 89) * 0.4 / 89 * 8370 * 0.25, av2 = av3 * 3 / 5;                // availability
+  const br3 = 7000 / 17.1 * 0.2, br2 = br3 * 0.4;                                      // core brand share
+  const r2 = av2 + br2, r3 = av3 + br3;
+  const new2 = c2 * rc + r2 * rr, new3 = c3 * rc + r3 * rr, new1 = new2 * 0.4;
+  const ovh = rev => 930 * rev / rev26;
+  const base29 = rev29 * 0.112, proc = cogs26 * 0.0075 * rc, mix = rev29 * 0.003 * 0.6, media = 14;
+  const over29 = ovh(rev29) - 930 * Math.pow(1.05, 3);
+  const e27 = rev27 * 0.112 + new1 + (ovh(rev27) - 930 * 1.05) - L.run / 3;
+  const e28 = rev28 * 0.112 + new2 + (ovh(rev28) - 930 * 1.1025) - L.run * 2 / 3;
+  const e29 = base29 + new3 + proc + mix + media + over29 - L.run;
+  const stock26 = cogs26 * 78 / 365;
+  const cashStock = stock26 - rev29 * cogs * L.inv / 365 - stock26 * 0.08 * 0.3;
+  const cashStores = n * 4.5, cashPartners = mt * 38 / 365 + gt * 19 / 365;
+  return {
+    benefit: [168, 168 + new1, 168 + new2, 168 + new3],
+    margin: [11.2, e27 / rev27 * 100, e28 / rev28 * 100, e29 / rev29 * 100],
+    ebitda: e29, needed: rev29 * 0.135,
+    walk: [["FY29 sales at today's 11.2%", base29, "t"], ["Savings and gains that land", new3, "s"], ["Procurement", proc, "s"], ["Premium mix", mix, "s"],
+           ["Retail media", media, "s"], ["Overheads held flat", over29, "s"], ["New running costs", -L.run, "s"], ["FY29 EBITDA", e29, "t"]],
+    cash: [cashStock, cashStores, cashPartners], cashTotal: cashStock + cashStores + cashPartners,
+    frontline: Math.max(0, n * 14 * (1 - L.redep / 100 - 0.18)) / 8880 * 100,
+    stockDays: L.inv, osa: L.osa
+  };
+}
+if (typeof module !== "undefined") module.exports = { PLAN, calc };
+</script>
+<script>
+const LEVERS = [
+  { id: "rc", who: "cfo", label: "Cost savings that land", hint: "Share of planned cost savings Finance counts", min: 50, max: 100, step: 1, unit: "%" },
+  { id: "rr", who: "cfo", label: "Revenue gains that land", hint: "Share of availability and brand gains counted", min: 0, max: 100, step: 1, unit: "%" },
+  { id: "upmt", who: "cfo", label: "Retailers paying early", hint: "Modern trade paid in 7 days instead of 45", min: 0, max: 100, step: 5, unit: "%" },
+  { id: "upgt", who: "cfo", label: "Distributors on bank finance", hint: "Distributor sales paid in 2 days instead of 21", min: 0, max: 100, step: 5, unit: "%" },
+  { id: "run", who: "cfo", label: "New running costs by FY29", hint: "New systems, plus ad and wage inflation", min: 50, max: 150, step: 5, unit: "cr" },
+  { id: "inv", who: "coo", label: "Stock days by Year 3", hint: "78 days today", min: 50, max: 78, step: 1, unit: "days" },
+  { id: "wol", who: "coo", label: "Launch and promotion write-offs cut", hint: "Launch gate and buy cap, on ₹126 Cr a year", min: 0, max: 70, step: 1, unit: "%" },
+  { id: "frt", who: "coo", label: "Rush freight by Year 3", hint: "₹118 Cr today", min: 60, max: 118, step: 1, unit: "cr" },
+  { id: "osa", who: "coo", label: "On-shelf availability by Year 3", hint: "89% today", min: 86, max: 97, step: 0.5, unit: "%" },
+  { id: "exits", who: "coo", label: "Loss-making stores exited", hint: "Of 96. The rest are converted or fixed", min: 0, max: 96, step: 1, unit: "stores" },
+  { id: "redep", who: "coo", label: "Closed-store staff redeployed", hint: "Moved to nearby stores", min: 0, max: 80, step: 5, unit: "%" }
+];
+const CASES = { plan: {}, bear: { rc: 70, rr: 30 }, bull: { rc: 95, rr: 80 } };
+const CASE_TEXT = { plan: "This is the plan as presented.", bear: "Bear case: 70% of cost savings and 30% of revenue gains land.", bull: "Bull case: 95% of cost savings and 80% of revenue gains land." };
+const TESTS = [
+  { short: "benefit", name: "Validated benefit by Year 2", rule: "at least ₹450 Cr", get: r => r.benefit[2], fmt: v => "₹" + f0(v) + " Cr", lo: 300, hi: 650, limit: 450, ok: v => Math.round(v) >= 450, safe: "hi" },
+  { short: "margin", name: "EBITDA margin by FY29", rule: "at least 13.5%", get: r => r.margin[3], fmt: v => v.toFixed(2) + "%", lo: 12, hi: 15, limit: 13.5, ok: v => Math.round(v * 100) / 100 >= 13.5, safe: "hi" },
+  { short: "stock days", name: "Stock days by Year 3", rule: "below 60", get: r => r.stockDays, fmt: v => f0(v), lo: 50, hi: 78, limit: 60, ok: v => v < 60, safe: "lo" },
+  { short: "availability", name: "On-shelf availability", rule: "no lower than today's 89%", get: r => r.osa, fmt: v => +v.toFixed(1) + "%", lo: 86, hi: 97, limit: 89, ok: v => v >= 89, safe: "hi" },
+  { short: "frontline jobs", name: "Net frontline roles cut", rule: "no more than 8%", get: r => r.frontline, fmt: v => v.toFixed(1) + "%", lo: 0, hi: 14, limit: 8, ok: v => v <= 8, safe: "lo" }
+];
+
+const f0 = v => Math.round(v).toLocaleString("en-IN");
+const cr = v => (v < 0 ? "–₹" : "₹") + f0(Math.abs(v)) + " Cr";
+const signed = v => (v < 0 ? "–" : "+") + f0(Math.abs(v));
+const leverText = (lv, v) => lv.unit === "%" ? v + "%" : lv.unit === "cr" ? "₹" + v + " Cr" : v + " " + lv.unit;
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const $ = id => document.getElementById(id);
+const tipAttr = (label, value) => `data-tip="${esc(label)}|${esc(value)}"`;
+
+let L = { ...PLAN };
+let measure = "ebitda";
+const planResult = calc(PLAN);
+
+/* ---------- build the rail and the tests ---------- */
+for (const lv of LEVERS) {
+  const frac = (PLAN[lv.id] - lv.min) / (lv.max - lv.min);
+  const el = document.createElement("div");
+  el.className = "lever"; el.id = "lv-" + lv.id;
+  el.innerHTML = `<label for="in-${lv.id}">${esc(lv.label)}</label><output id="out-${lv.id}" for="in-${lv.id}"></output>
+    <div class="slide"><span class="plan-tick" style="--plan:${frac}"></span>
+    <input type="range" id="in-${lv.id}" min="${lv.min}" max="${lv.max}" step="${lv.step}" value="${PLAN[lv.id]}"></div>
+    <div class="hint"><span>${esc(lv.hint)}</span><b>plan ${esc(leverText(lv, PLAN[lv.id]))}</b></div>`;
+  $("bank-" + lv.who).appendChild(el);
+  $("in-" + lv.id).addEventListener("input", e => { L[lv.id] = +e.target.value; update(240); });
+}
+$("tests").innerHTML = TESTS.map((t, i) => {
+  const lim = (t.limit - t.lo) / (t.hi - t.lo) * 100;
+  const safe = t.safe === "hi" ? `left:${lim}%;right:0` : `left:0;width:${lim}%`;
+  return `<div class="test" id="t-${i}"><div class="name">${esc(t.name)}</div><div class="val" id="tv-${i}"></div>
+    <div class="gauge" aria-hidden="true"><span class="safe" style="${safe}"></span><span class="limit" style="left:${lim}%"></span><span class="dot" id="td-${i}"></span></div>
+    <div class="foot"><span>${esc(t.rule)}</span><span class="pill" id="tp-${i}"></span></div></div>`;
+}).join("");
+
+document.querySelectorAll(".cases button").forEach(b => b.addEventListener("click", () => {
+  L = { ...PLAN, ...CASES[b.dataset.case] };
+  for (const lv of LEVERS) $("in-" + lv.id).value = L[lv.id];
+  update(700);
+}));
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  measure = b.dataset.m;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  update(420);
+}));
+
+/* ---------- hover readout ---------- */
+const tip = $("tip");
+document.querySelector(".board").addEventListener("pointermove", e => {
+  const m = e.target.closest && e.target.closest("[data-tip]");
+  if (!m) { tip.classList.remove("on"); return; }
+  const [label, value] = m.dataset.tip.split("|");
+  tip.textContent = ""; const b = document.createElement("b"); b.textContent = value; tip.append(b, label);
+  tip.style.left = clamp(e.clientX + 14, 8, innerWidth - 250) + "px"; tip.style.top = Math.max(8, e.clientY - 54) + "px";
+  tip.classList.add("on");
+});
+document.querySelector(".board").addEventListener("pointerleave", () => tip.classList.remove("on"));
+
+/* ---------- charts ---------- */
+const HATCH = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><rect width="2.4" height="6" fill="#000048"/></pattern></defs>`;
+const svg = (w, h, label, inner) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">${HATCH}${inner}</svg>`;
+const width = el => Math.max(280, Math.floor(el.clientWidth));
+
+function plotBenefit(r) {
+  const el = $("p-benefit"), w = width(el), h = 232, t = 28, b = 24;
+  const max = Math.max(700, ...r.benefit, ...planResult.benefit) * 1.08;
+  const y = v => t + (h - t - b) * (1 - v / max), bw = w / 4;
+  const met = Math.round(r.benefit[2]) >= 450;
+  let s = `<line class="axis" x1="0" x2="${w}" y1="${h - b}" y2="${h - b}"/>`;
+  ["Today", "Month 12", "Month 24", "Month 36"].forEach((lab, i) => {
+    const x = i * bw + bw * 0.22, bwid = bw * 0.56, v = r.benefit[i], pv = planResult.benefit[i];
+    const cls = i === 0 ? "f-soft" : i === 2 ? (met ? "f-navy" : "f-miss") : "f-blue";
+    s += `<rect class="${cls}" ${tipAttr(lab + (i === 2 ? ", the board's test date" : ""), cr(v))} x="${x}" y="${y(v)}" width="${bwid}" height="${Math.max(0, h - b - y(v))}" rx="3"${cls === "f-miss" ? ' stroke="#000048"' : ""}/>`;
+    if (Math.abs(v - pv) >= 1) s += `<line class="ghost" x1="${x - 6}" x2="${x + bwid + 6}" y1="${y(pv)}" y2="${y(pv)}"/>`;
+    s += `<text class="v" x="${x + bwid / 2}" y="${Math.min(y(v), y(pv)) - 7}" text-anchor="middle">${f0(v)}</text>`;
+    s += `<text class="t" x="${x + bwid / 2}" y="${h - 6}" text-anchor="middle">${lab}</text>`;
+  });
+  s += `<line class="limit" x1="0" x2="${w}" y1="${y(450)}" y2="${y(450)}"/><text class="t" x="2" y="${y(450) - 7}">₹450 Cr by Year 2</text>`;
+  el.innerHTML = svg(w, h, "Validated benefit: " + r.benefit.map(f0).join(", ") + " crore at today, month 12, 24 and 36", s);
+}
+
+function plotMargin(r) {
+  const el = $("p-margin"), w = width(el), h = 232, t = 26, b = 24, pad = 44;
+  const all = [...r.margin, ...planResult.margin, 13.5];
+  const lo = Math.min(10.8, Math.min(...all) - 0.3), hi = Math.max(14.4, Math.max(...all) + 0.4);
+  const x = i => pad + (w - 2 * pad) * i / 3, y = v => t + (h - t - b) * (1 - (v - lo) / (hi - lo));
+  const pts = a => a.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+  const met = Math.round(r.margin[3] * 100) / 100 >= 13.5;
+  let s = `<line class="axis" x1="0" x2="${w}" y1="${h - b}" y2="${h - b}"/>`;
+  s += `<polygon class="f-soft" opacity=".32" points="${x(0)},${h - b} ${pts(r.margin)} ${x(3)},${h - b}"/>`;
+  s += `<line class="limit" x1="0" x2="${w}" y1="${y(13.5)}" y2="${y(13.5)}"/>`;
+  s += `<polyline class="ghostline" points="${pts(planResult.margin)}"/>`;
+  s += `<polyline points="${pts(r.margin)}" fill="none" stroke="#3D54CE" stroke-width="2.5" stroke-linejoin="round"/>`;
+  ["FY26", "FY27", "FY28", "FY29"].forEach((lab, i) => {
+    const last = i === 3, v = r.margin[i];
+    const fill = last ? (met ? "#000048" : "#fff") : "#3D54CE";
+    s += `<circle ${tipAttr(lab + " EBITDA margin", v.toFixed(2) + "%")} cx="${x(i)}" cy="${y(v)}" r="${last ? 6.5 : 4.5}" fill="${fill}" stroke="${last && !met ? "#000048" : "#fff"}" stroke-width="${last && !met ? 3 : 2}"/>`;
+    let ly = y(v) - 12;
+    if (y(13.5) > ly - 14 && y(13.5) < ly + 5) ly = y(v) + 23;
+    s += `<text class="v" x="${x(i)}" y="${ly}" text-anchor="middle">${v.toFixed(last ? 2 : 1)}%</text>`;
+    s += `<text class="t" x="${x(i)}" y="${h - 6}" text-anchor="middle">${lab}</text>`;
+  });
+  el.innerHTML = svg(w, h, "EBITDA margin from " + r.margin.map(v => v.toFixed(2)).join("% to ") + "%", s);
+}
+
+function plotWalk(r) {
+  const el = $("p-walk"), w = width(el), rh = 27, t = 24, lab = Math.min(206, w * 0.44), rpad = 62;
+  const h = t + rh * r.walk.length + 4;
+  let run = 0, lo = Infinity, hi = -Infinity;
+  const rows = r.walk.map(([name, v, kind]) => {
+    let a, b2;
+    if (kind === "t") { a = null; b2 = v; run = v; } else { a = run; run += v; b2 = run; }
+    lo = Math.min(lo, b2, a === null ? b2 : a); hi = Math.max(hi, b2, a === null ? b2 : a);
+    return { name, v, kind, a, b: b2 };
+  });
+  hi = Math.max(hi, r.needed); lo = Math.min(2250, lo - 120);
+  const x = v => lab + (w - lab - rpad) * (v - lo) / (hi - lo);
+  const met = Math.round(r.margin[3] * 100) / 100 >= 13.5;
+  let s = "";
+  rows.forEach((d, i) => {
+    const yy = t + i * rh, last = i === rows.length - 1;
+    const x0 = d.kind === "t" ? x(lo) : x(Math.min(d.a, d.b)), x1 = d.kind === "t" ? x(d.b) : x(Math.max(d.a, d.b));
+    const cls = d.kind === "t" ? (last && !met ? "f-miss" : "f-navy") : d.v < 0 ? "f-aqua" : "f-blue";
+    const val = d.kind === "t" ? f0(d.v) : signed(d.v);
+    s += `<text class="${d.kind === "t" ? "t" : ""}" x="${lab - 8}" y="${yy + rh / 2 + 4}" text-anchor="end">${esc(d.name)}</text>`;
+    s += `<rect class="${cls}" ${tipAttr(d.name, "₹" + val + " Cr")} x="${x0}" y="${yy + 4}" width="${Math.max(1.5, x1 - x0)}" height="${rh - 9}" rx="2"${cls === "f-miss" ? ' stroke="#000048"' : ""}/>`;
+    s += `<text class="v" x="${w - 2}" y="${yy + rh / 2 + 4}" text-anchor="end">${val}</text>`;
+  });
+  s += `<line class="limit" x1="${x(r.needed)}" x2="${x(r.needed)}" y1="${t - 4}" y2="${h}"/><text class="t" x="${x(r.needed)}" y="${t - 10}" text-anchor="middle">${f0(r.needed)} needed</text>`;
+  el.innerHTML = svg(w, h, "FY29 EBITDA of " + f0(r.ebitda) + " crore against " + f0(r.needed) + " needed. The scale starts at 2,250", s);
+}
+
+function plotCash(r) {
+  const el = $("p-cash"), w = width(el), rh = 46, t = 8, lab = Math.min(158, w * 0.36), rpad = 122;
+  const names = ["Stock", "Stores", "Partners paying faster"], who = ["coo", "coo", "cfo"], h = t + rh * 3 + 6;
+  const lo = Math.min(0, ...r.cash, ...planResult.cash), hi = Math.max(460, ...r.cash, ...planResult.cash);
+  const x = v => lab + (w - lab - rpad) * (v - lo) / (hi - lo);
+  let s = `<line class="axis" x1="${x(0)}" x2="${x(0)}" y1="${t}" y2="${h - 4}"/>`;
+  names.forEach((n, i) => {
+    const yy = t + i * rh, v = r.cash[i], pv = planResult.cash[i];
+    const x0 = x(Math.min(0, v)), x1 = x(Math.max(0, v));
+    s += `<text class="t" x="${lab - 8}" y="${yy + rh / 2 + 4}" text-anchor="end">${n}</text>`;
+    s += `<rect class="${v < 0 ? "f-miss" : "f-" + who[i]}" ${tipAttr(n, v < 0 ? cr(v) + " more tied up" : cr(v) + " freed")} x="${x0}" y="${yy + 9}" width="${Math.max(1.5, x1 - x0)}" height="${rh - 20}" rx="3"${v < 0 ? ' stroke="#000048"' : ""}/>`;
+    if (Math.abs(v - pv) >= 1) s += `<line class="ghost" x1="${x(pv)}" x2="${x(pv)}" y1="${yy + 3}" y2="${yy + rh - 5}"/>`;
+    s += `<text class="v" x="${Math.max(x1, x(pv)) + 7}" y="${yy + rh / 2 + 4}">${v < 0 ? cr(v) + " tied up" : cr(v)}</text>`;
+  });
+  el.innerHTML = svg(w, h, "One-time cash: stock " + f0(r.cash[0]) + ", stores " + f0(r.cash[1]) + ", partners " + f0(r.cash[2]) + " crore", s);
+}
+
+const MEASURES = { ebitda: r => r.ebitda, benefit: r => r.benefit[2], cash: r => r.cashTotal };
+let order = [];
+function plotMoves(r) {
+  const el = $("p-moves");
+  const rows = order.map(id => ({ lv: LEVERS.find(l => l.id === id), d: r.moves[id] })).filter(d => Math.abs(d.d) >= 0.5);
+  if (!rows.length) {
+    const moved = LEVERS.some(lv => L[lv.id] !== PLAN[lv.id]);
+    el.innerHTML = `<p class="empty">${moved ? "The levers you moved do not change this measure. Choose another measure above." : "Every lever is at plan. Drag one on the left to see what it moves here."}</p>`;
+    return;
+  }
+  const w = width(el), rh = 30, t = 6, lab = Math.min(320, w * 0.42), h = t + rh * rows.length + 6, vpad = 58;
+  const max = Math.max(1, ...order.map(id => Math.abs(goal.moves[id])), ...rows.map(d => Math.abs(d.d))), mid = lab + (w - lab) / 2, half = (w - lab) / 2 - vpad;
+  let s = `<line class="axis" x1="${mid}" x2="${mid}" y1="${t}" y2="${h - 4}"/>`;
+  rows.forEach((d, i) => {
+    const yy = t + i * rh, len = Math.max(2, half * Math.abs(d.d) / max), x0 = d.d < 0 ? mid - len : mid;
+    const name = d.lv.label + " at " + leverText(d.lv, L[d.lv.id]);
+    s += `<text class="t" x="${lab - 10}" y="${yy + rh / 2 + 4}" text-anchor="end">${esc(name)}</text>`;
+    s += `<rect class="f-${d.lv.who}" ${tipAttr(name + " (" + d.lv.who.toUpperCase() + " lever)", signed(d.d) + " Cr against plan")} x="${x0}" y="${yy + 6}" width="${len}" height="${rh - 13}" rx="3"/>`;
+    s += `<text class="v" x="${d.d < 0 ? x0 - 6 : x0 + len + 6}" y="${yy + rh / 2 + 4}" text-anchor="${d.d < 0 ? "end" : "start"}">${signed(d.d)}</text>`;
+  });
+  el.innerHTML = svg(w, h, "Effect of each moved lever: " + rows.map(d => d.lv.label + " " + signed(d.d)).join(", "), s);
+}
+
+/* ---------- motion: every figure and mark glides from where it is to where the levers put it ---------- */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = t => 1 - Math.pow(1 - t, 3);
+function mix(a, b, t) {
+  if (typeof a === "number") return a + (b - a) * t;
+  if (Array.isArray(a)) return a.map((x, i) => mix(x, b[i], t));
+  if (a && typeof a === "object") { const o = {}; for (const k in b) o[k] = mix(a[k], b[k], t); return o; }
+  return b;
+}
+function target() {
+  const r = calc(L), get = MEASURES[measure], base = get(planResult);
+  r.moves = {};
+  for (const lv of LEVERS) r.moves[lv.id] = L[lv.id] !== PLAN[lv.id] ? get(calc({ ...PLAN, [lv.id]: L[lv.id] })) - base : 0;
+  const now = LEVERS.map(l => l.id).filter(id => Math.abs(r.moves[id]) >= 0.5).sort((a, b) => Math.abs(r.moves[b]) - Math.abs(r.moves[a]));
+  order = now.concat(order.filter(id => !now.includes(id)));
+  return r;
+}
+function todayState() {                       // where VCR stands before the plan: the opening frame
+  const p = calc(PLAN), base = p.walk[0][1];
+  return { ...p, benefit: [168, 168, 168, 168], margin: [11.2, 11.2, 11.2, 11.2], ebitda: base,
+    walk: p.walk.map((w, i) => [w[0], i === 0 || i === p.walk.length - 1 ? base : 0, w[2]]),
+    cash: [0, 0, 0], cashTotal: 0, frontline: 0, stockDays: 78, osa: 89, moves: Object.fromEntries(LEVERS.map(l => [l.id, 0])) };
+}
+let shown = todayState(), from = shown, goal = shown, t0 = 0, span = 0, raf = 0;
+const wasOk = TESTS.map(() => null);
+function frame(now) {
+  const t = span ? Math.min(1, (now - t0) / span) : 1;
+  shown = t >= 1 ? goal : mix(from, goal, ease(t));
+  render(shown);
+  raf = t < 1 ? requestAnimationFrame(frame) : 0;
+}
+function render(r) {
+  TESTS.forEach((t, i) => {
+    const v = t.get(r), ok = t.ok(v);
+    $("t-" + i).classList.toggle("miss", !ok);
+    $("tv-" + i).textContent = t.fmt(v);
+    $("td-" + i).style.left = clamp((v - t.lo) / (t.hi - t.lo), 0, 1) * 100 + "%";
+    if (wasOk[i] !== ok) {
+      const p = $("tp-" + i);
+      p.textContent = ok ? "✓ Met" : "✕ Missed";
+      if (wasOk[i] !== null) { p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop"); }
+      wasOk[i] = ok;
+    }
+  });
+  $("f-ebitda").textContent = cr(r.ebitda);
+  $("f-cash").textContent = cr(r.cashTotal);
+  plotBenefit(r); plotMargin(r); plotWalk(r); plotCash(r); plotMoves(r);
+}
+
+/* ---------- update ---------- */
+function update(ms) {
+  let movedCount = 0;
+  for (const lv of LEVERS) {
+    const v = L[lv.id], input = $("in-" + lv.id), moved = v !== PLAN[lv.id];
+    input.style.setProperty("--p", (v - lv.min) / (lv.max - lv.min));
+    input.setAttribute("aria-valuetext", leverText(lv, v));
+    $("out-" + lv.id).textContent = leverText(lv, v);
+    $("lv-" + lv.id).classList.toggle("moved", moved);
+    if (moved) movedCount++;
+  }
+  goal = target();
+  const missed = TESTS.filter(t => !t.ok(t.get(goal))).map(t => t.short);
+  const list = missed.length > 1 ? missed.slice(0, -1).join(", ") + " and " + missed[missed.length - 1] : missed[0];
+  const nums = ["", "One", "Two", "Three", "Four", "All five"];
+  const text = missed.length ? `${nums[missed.length]} board test${missed.length > 1 ? "s" : ""} missed: ${list}` : "All five board tests hold";
+  const vd = $("verdict");
+  if (vd.textContent !== text) { vd.textContent = text; vd.classList.remove("swap"); void vd.offsetWidth; vd.classList.add("swap"); }
+  let active = null;
+  for (const [k, c] of Object.entries(CASES)) if (LEVERS.every(lv => L[lv.id] === ({ ...PLAN, ...c })[lv.id])) active = k;
+  document.querySelectorAll(".cases button").forEach(b => b.setAttribute("aria-pressed", b.dataset.case === active));
+  $("verdict-sub").textContent = active ? CASE_TEXT[active] : `${movedCount} lever${movedCount > 1 ? "s" : ""} moved from the plan. Choose Plan to reset.`;
+  from = shown; t0 = performance.now(); span = reduceMotion ? 0 : ms;
+  if (!raf) raf = requestAnimationFrame(frame);
+}
+render(shown);
+update(1500);
+let rz = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (!raf) render(shown); }); }).observe(document.querySelector(".board"));
+</script>
+</body>
+</html>
